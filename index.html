@@ -674,6 +674,29 @@ body.boot-ready #root{/* visible */}
 }
 
 
+
+/* 개인 관찰 기록 */
+.observation-section{margin-top:1rem;padding:1rem;border:1px solid var(--line);border-radius:14px;background:var(--bg-card)}
+.observation-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-bottom:.8rem}
+.observation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.7rem}
+.observation-add-card{min-height:220px;border:1px dashed var(--gold);border-radius:12px;background:var(--bg-inset);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;padding:1rem;font:inherit}.observation-add-card small{font-size:.72rem;color:var(--muted)}.observation-add-card:hover{border-style:solid;background:color-mix(in oklab,var(--gold) 7%,var(--bg-inset))}
+.observation-card{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg-inset)}
+.observation-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--bg-inset)}
+.observation-card video{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#090909}.observation-media-preview{max-width:100%;max-height:260px;border-radius:9px;background:#090909}.observation-file-help{font-size:.74rem;color:var(--muted);line-height:1.45}
+.observation-card-body{padding:.7rem;display:flex;flex-direction:column;gap:.35rem}
+.observation-code{font-size:.68rem;color:var(--muted);letter-spacing:.04em}
+.observation-details{margin-top:.35rem;border-top:1px solid var(--line);padding-top:.4rem;font-size:.78rem;color:var(--muted)}
+.observation-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.45rem}
+.observation-details summary::-webkit-details-marker{display:none}
+.observation-details summary::before{content:'□';font-size:1rem;color:var(--gold)}
+.observation-details[open] summary::before{content:'☑'}
+.observation-form{display:grid;gap:.65rem;margin:.75rem 0;padding:.85rem;border:1px dashed var(--line);border-radius:12px;background:var(--bg-inset)}
+.observation-form input[type=text],.observation-form textarea,.observation-form input[type=date]{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:.65rem;background:var(--bg-card);color:var(--ivory);font:inherit}
+.observation-form textarea{min-height:90px;resize:vertical}
+.observation-photo-preview{max-width:180px;max-height:130px;object-fit:cover;border-radius:8px}
+.observation-empty{padding:1rem;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:560px){.observation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.observation-card-body{padding:.55rem}.observation-card-title{font-size:.85rem}}
+
 .media-gallery{margin-top:1.25rem;padding-top:.85rem;border-top:1px solid color-mix(in oklab,var(--gold) 18%,transparent)}
 .media-gallery h2{font-family:var(--serif);font-size:1.15rem;margin:0 0 .65rem;color:var(--gold-soft)}
 .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.65rem}
@@ -1384,7 +1407,8 @@ function validParentRanks(rank){
   return [];
 }
 
-const SEGS = [{id:"home",label:"홈"},{id:"taxonomy",label:"종류"},{id:"guides",label:"커뮤니티 가이드"},{id:"slides",label:"갤러리"},{id:"chat",label:"토론"},{id:"lexicon",label:"용어사전"},{id:"rankings",label:"기여 순위"},{id:"mypage",label:"마이"}];
+const SEGS = [{id:"home",label:"홈"},{id:"taxonomy",label:"종류"},{id:"guides",label:"커뮤니티 가이드"},
+  {id:"observations",label:"관찰"},{id:"slides",label:"갤러리"},{id:"chat",label:"토론"},{id:"lexicon",label:"용어사전"},{id:"rankings",label:"기여 순위"},{id:"mypage",label:"마이"}];
 
 let _prevTaxonId=null;
 let _bootRitualDone=false;
@@ -2099,7 +2123,7 @@ function renderWiki(src, bodyImages){
     }
     const docInclude=parseDocIncludeLine(line);
     if(docInclude){ blocks.push(docIncludeSlotHTML(docInclude)); i++; continue; }
-    if(/^={2,6}\s*.+\s*={2,6}\s*$/.test(line)){ const m=line.match(/^(={2,6})\s*(.+?)\s*\1\s*$/); if(m){ const lv=Math.min(m[1].length,3); blocks.push(`<h${lv}>${inline(m[2])}</h${lv}>`); i++; continue; } }
+    if(/^={2,6}\s*.+\s*={2,6}\s*$/.test(line)){ const m=line.match(/^\s*(={2,6})\s*(.+?)\s*\1\s*$/); if(m){ const lv=Math.min(m[1].length,3); blocks.push(`<h${lv}>${inline(m[2])}</h${lv}>`); i++; continue; } }
     if(/^----+\s*$/.test(line)){ blocks.push("<hr/>"); i++; continue; }
     if(/^\*\s+/.test(line)){ const items=[]; while(i<lines.length&&/^\*\s+/.test(lines[i])){ items.push(`<li>${inline(lines[i].replace(/^\*\s+/,""))}</li>`); i++; } blocks.push(`<ul>${items.join("")}</ul>`); continue; }
     if(line.trim()===""){ i++; continue; }
@@ -2114,7 +2138,7 @@ function parseWikiSections(src){
   const flush=()=>{ if(cur.lines.length||cur.title!==null) sections.push({...cur, lines:[...cur.lines]}); };
   for(let i=0;i<lines.length;i++){
     const line=lines[i];
-    const m=line.match(/^(={2,6})\s*(.+?)\s*\1\s*$/);
+    const m=line.match(/^\s*(={2,6})\s*(.+?)\s*\1\s*$/);
     if(m){ flush(); cur={title:m[2],level:Math.min(m[1].length,3),start:i,lines:[]}; }
     else cur.lines.push(line);
   }
@@ -2661,28 +2685,19 @@ async function loadAll(){
 async function refreshSession(){
   const {data:{session}}=await sb.auth.getSession(); S.session=session;
   if(session?.user){
-    let {data}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
     const email=session.user.email||"";
-    const dn=(data?.display_name)||email.split("@")[0]||"user";
+    const {data,error}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+    if(error) throw error;
     if(!data){
-      data={id:session.user.id,email,display_name:dn,avatar_url:defaultAvatar(session.user.id,dn),role:email.toLowerCase()===ADMIN_EMAIL?"admin":"user",contribution_count:0};
-      await sb.from("profiles").upsert(data);
-    } else if(isPlaceholderAvatar(data.avatar_url)){
-      // DiceBear 등 옛 기본값은 화면만 게 아이콘으로 (DB는 프로필 저장 시 교체)
-      data={...data, avatar_url:defaultAvatar(data.id||email, dn)};
+      const dn=(session.user.user_metadata?.display_name)||email.split("@")[0]||"user";
+      const initial={id:session.user.id,email,display_name:dn,avatar_url:defaultAvatar(session.user.id,dn),role:email.toLowerCase()===ADMIN_EMAIL?"admin":"user",contribution_count:0};
+      const {data:created,error:createError}=await sb.from("profiles").upsert(initial,{onConflict:"id"}).select("*").maybeSingle();
+      if(createError) throw createError;
+      S.profile=ensureAvatar(created||initial);
+    }else{
+      // profiles가 세 도감의 유일한 원본이다. 기기별 localStorage 아바타로 덮어쓰지 않는다.
+      S.profile=ensureAvatar(data);
     }
-    S.profile=ensureAvatar(data);
-    // 로컬 백업 아바타: DB가 비었거나 플레이스홀더이거나, 백업이 더 최신 로컬 사진일 때
-    try{
-      const bak=localStorage.getItem("bw_av_"+session.user.id);
-      if(bak && bak.startsWith("data:image")){
-        const cur=String(S.profile.avatar_url||"");
-        if(isPlaceholderAvatar(cur) || !cur || (cur.startsWith("data:image") && bak.length!==cur.length)){
-          // 길이가 다르면 새 사진으로 간주
-          if(isPlaceholderAvatar(cur) || !cur || bak!==cur) S.profile={...S.profile, avatar_url:bak};
-        }
-      }
-    }catch(e){}
   } else S.profile=null;
 }
 async function loadNotifications(){
@@ -3121,7 +3136,7 @@ function jiggleEl(node){
 
 
 /** Dreamy Win7-era glass synth SFX (Web Audio, no samples) */
-let _ac=null, _sfxReady=false, _sfxMuted=false; // 방문마다 효과음 ON
+let _ac=null, _sfxReady=false, _sfxMuted=true; // 매 방문 시 효과음 기본 OFF
 
 // --- BGM: Dreams Of River Ganga (Hanu Dixit) ---
 const BGM_URL="bgm.mp3";
@@ -3133,12 +3148,7 @@ const CHAT_ROOMS=[
   {id:"korean", label:"한국어 게 도감"},
   {id:"decapoda", label:"한국어 십각류 도감"}
 ];
-function orderedChatRooms(){
-  return [...CHAT_ROOMS.filter(r=>r.id===SITE_KIND), ...CHAT_ROOMS.filter(r=>r.id!==SITE_KIND)];
-}
-function activeChatRoom(){
-  return (S.chatRoom && CHAT_ROOMS.some(r=>r.id===S.chatRoom)) ? S.chatRoom : SITE_KIND;
-}
+function orderedChatRooms(){ return CHAT_ROOMS.filter(r=>r.id===SITE_KIND); } function activeChatRoom(){ return SITE_KIND; }
 function chatRoomLabel(id){
   return (CHAT_ROOMS.find(r=>r.id===id)||{}).label || id;
 }
@@ -3154,8 +3164,8 @@ function inAstacidea(tax){
   return false;
 }
 
-let _bgmOn=false;
-try{ _bgmOn=localStorage.getItem("orn_bgm")==="1"; }catch(e){}
+let _bgmOn=false; // 매 방문 시 기본 OFF
+try{ localStorage.setItem("orn_bgm","0"); }catch(e){}
 let _bgmAudio=null, _bgmUnlockBound=false;
 function stopBgmInternal(){
   try{
@@ -3776,6 +3786,7 @@ function render(fromSchedule){
   else if(S.segment==="home") main.appendChild(viewHome());
   else if(S.segment==="taxonomy") main.appendChild(viewTaxHub());
   else if(S.segment==="guides") main.appendChild(viewGuides());
+  else if(S.segment==="observations") main.appendChild(viewObservations());
   else if(S.segment==="slides") main.appendChild(isBlocked()?el(`<div class="panel"><p>차단 중에는 이용할 수 없습니다.</p></div>`):viewSlides());
   else if(S.segment==="chat") main.appendChild(viewChat());
   else if(S.segment==="lexicon") main.appendChild(viewLexicon());
@@ -4235,8 +4246,8 @@ function guidePhotoFields(panel, draft){
     if(f.size>8e6){ toast("8MB 이하로"); return; }
     try{
       toast("사진 최적화 중…");
-      let data=await compressImageFile(f, 1024, 0.84);
-      if(data.length>480000) data=await compressImageFile(f, 1024, 0.72);
+      let data=await compressImageFile(f, 500, 0.84);
+      if(data.length>480000) data=await compressImageFile(f, 500, 0.72);
       draft.profile_image_url=data;
       prev.innerHTML=`<img src="${data}" alt=""/>`;
     }catch(err){ toast("사진을 처리하지 못했습니다"); }
@@ -4273,8 +4284,8 @@ function guidePhotoFields(panel, draft){
     if(f.size>8e6){ toast("8MB 이하로"); return; }
     try{
       toast("사진 최적화 중…");
-      let data=await compressImageFile(f, 1024, 0.84);
-      if(data.length>520000) data=await compressImageFile(f, 1024, 0.72);
+      let data=await compressImageFile(f, 500, 0.84);
+      if(data.length>520000) data=await compressImageFile(f, 500, 0.72);
       draft.body_images.push({url:data, caption:""});
       paint();
     }catch(err){ toast("사진을 처리하지 못했습니다"); }
@@ -4442,8 +4453,8 @@ function lexPhotoFields(box, draft){
     if(f.size>8e6){ toast("8MB 이하로"); return; }
     try{
       toast("사진 최적화 중…");
-      let data=await compressImageFile(f, 1024, 0.84);
-      if(data.length>480000) data=await compressImageFile(f, 1024, 0.72);
+      let data=await compressImageFile(f, 500, 0.84);
+      if(data.length>480000) data=await compressImageFile(f, 500, 0.72);
       draft.profile_image_url=data; prev.innerHTML=`<img src="${data}" alt=""/>`;
     }catch(err){ toast("사진을 처리하지 못했습니다"); }
   };
@@ -4471,8 +4482,8 @@ function lexPhotoFields(box, draft){
     if(f.size>8e6){ toast("8MB 이하로"); return; }
     try{
       toast("사진 최적화 중…");
-      let data=await compressImageFile(f, 1024, 0.84);
-      if(data.length>520000) data=await compressImageFile(f, 1024, 0.72);
+      let data=await compressImageFile(f, 500, 0.84);
+      if(data.length>520000) data=await compressImageFile(f, 500, 0.72);
       draft.body_images.push({url:data, caption:""}); paint();
     }catch(err){ toast("사진을 처리하지 못했습니다"); }
   };
@@ -5264,6 +5275,229 @@ function guideCommentBox(g){
   return box;
 }
 
+
+// 관찰 기록: 네 도감이 같은 Supabase 테이블을 공유하고 taxon_id로 종 문서에 연결한다.
+let OBS_ALL = null;
+let OBS_PROMISE = null;
+let OBS_LOAD_ERROR = "";
+async function loadAllObservations(force=false){
+  if(force){ OBS_ALL=null; OBS_PROMISE=null; OBS_LOAD_ERROR=""; }
+  if(OBS_ALL) return OBS_ALL;
+  if(OBS_PROMISE) return OBS_PROMISE;
+  OBS_PROMISE=(async()=>{
+    const {data,error}=await sb.from("taxon_observations").select("id,observation_code,taxon_id,user_id,author_name,title,photo_url,media_type,content,observed_at,created_at").order("created_at",{ascending:false}).limit(500);
+    if(error) throw error;
+    OBS_ALL=Array.isArray(data)?data:[];
+    return OBS_ALL;
+  })();
+  try { return await OBS_PROMISE; }
+  catch(e){ OBS_LOAD_ERROR=e?.message||String(e); OBS_PROMISE=null; throw e; }
+}
+function observationDate(value){
+  if(!value) return "날짜 미기재";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return String(value).slice(0,10);
+  return d.toLocaleDateString("ko-KR",{year:"numeric",month:"2-digit",day:"2-digit"});
+}
+function observationTaxonVisible(t){
+  if(!t || t.rank!=="species") return false;
+  if(typeof SITE_KIND==="undefined" || SITE_KIND==="decapoda") return true;
+  if(SITE_KIND==="korean") return typeof isBrachyura==="function" && isBrachyura(t);
+  if(SITE_KIND==="ornamental") return typeof isOrnamentalListed==="function" && isOrnamentalListed(t);
+  if(SITE_KIND==="crayfish") return typeof isCrayfishShown==="function" && isCrayfishShown(t);
+  return false;
+}
+function observationCard(record, withTaxon=false){
+  const card=el(`<article class="observation-card"></article>`);
+  if(record.media_type==="video"){
+    const video=el(`<video controls playsinline preload="metadata" aria-label="관찰 기록 영상"></video>`);
+    video.src=record.photo_url||""; card.appendChild(video);
+  }else{
+    const img=el(`<img loading="lazy" alt="관찰 기록 사진"/>`); img.src=record.photo_url||""; card.appendChild(img);
+  }
+  const body=el(`<div class="observation-card-body"></div>`);
+  if(withTaxon){
+    const tax=S.taxa[record.taxon_id];
+    const taxBtn=el(`<button type="button" class="btn btn-line" style="min-height:28px;padding:.2rem .45rem;font-size:.72rem;text-align:left">${esc(tax?displaySciName(tax):"종 문서")}</button>`);
+    taxBtn.onclick=()=>{ if(tax){S.segment="taxonomy";S.view={kind:"taxon",id:tax.id};render();} };
+    body.appendChild(taxBtn);
+  }
+  body.appendChild(el(`<strong class="observation-card-title">${esc(record.title||"제목 없음")}</strong>`));
+  body.appendChild(el(`<span class="observation-code">${esc(record.observation_code||"")}</span>`));
+  const detail=el(`<details class="observation-details"><summary>작성 계정 및 상세 정보</summary></details>`);
+  detail.appendChild(el(`<div style="padding:.45rem 0 .1rem;line-height:1.6">계정 · ${esc(record.author_name||"사용자")}<br>등록일 · ${esc(observationDate(record.created_at))}<br>관찰일 · ${esc(observationDate(record.observed_at))}<br>기록 코드 · ${esc(record.observation_code||"")}</div>`));
+  if(record.content) detail.appendChild(el(`<p style="white-space:pre-wrap;margin:.35rem 0 0;color:var(--ivory)">${esc(record.content)}</p>`));
+  body.appendChild(detail); card.appendChild(body); return card;
+}
+
+// 관찰 영상 자동 변환: 최대 1280px, 24fps, 최대 60초.
+// 브라우저 MediaRecorder가 지원되지 않으면 원본 업로드로 조용히 후퇴하지 않고 안내한다.
+async function compressObservationVideo(file, maxSide=1280, fps=24, maxDuration=60){
+  const sourceUrl=URL.createObjectURL(file);
+  const video=document.createElement("video");
+  video.preload="auto";
+  video.playsInline=true;
+  video.muted=false;
+  video.src=sourceUrl;
+  let sourceStream=null, canvasStream=null;
+  try{
+    await new Promise((resolve,reject)=>{
+      video.onloadedmetadata=()=>resolve();
+      video.onerror=()=>reject(new Error("영상 파일을 읽을 수 없다."));
+      video.load();
+    });
+    if(!Number.isFinite(video.duration) || video.duration<=0) throw new Error("영상 길이를 확인할 수 없다.");
+    if(video.duration>maxDuration) throw new Error("영상은 "+maxDuration+"초 이하로 등록할 수 있다.");
+    const scale=Math.min(1,maxSide/Math.max(video.videoWidth||1,video.videoHeight||1));
+    const width=Math.max(2,Math.round((video.videoWidth||1280)*scale/2)*2);
+    const height=Math.max(2,Math.round((video.videoHeight||720)*scale/2)*2);
+    const canvas=document.createElement("canvas");
+    canvas.width=width; canvas.height=height;
+    const ctx=canvas.getContext("2d",{alpha:false});
+    if(!ctx) throw new Error("영상 변환용 캔버스를 만들 수 없다.");
+    if(!window.MediaRecorder || !canvas.captureStream) throw new Error("이 브라우저에서는 영상 자동 변환을 지원하지 않는다. 최신 Chrome 또는 Edge에서 다시 시도해 주세요.");
+    const mimeCandidates=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+    const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    if(!mimeType) throw new Error("지원되는 영상 변환 형식이 없다. 최신 브라우저를 사용해 주세요.");
+    canvasStream=canvas.captureStream(fps);
+    try{ sourceStream=video.captureStream?video.captureStream():(video.mozCaptureStream?video.mozCaptureStream():null); }catch(e){}
+    const audioTracks=sourceStream?sourceStream.getAudioTracks():[];
+    const outputStream=new MediaStream([...canvasStream.getVideoTracks(),...audioTracks]);
+    const chunks=[];
+    const recorder=new MediaRecorder(outputStream,{mimeType,videoBitsPerSecond:1800000,audioBitsPerSecond:96000});
+    const recorded=new Promise((resolve,reject)=>{
+      recorder.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+      recorder.onerror=()=>reject(new Error("영상 변환 중 오류가 발생했다."));
+      recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||mimeType}));
+    });
+    let raf=0, stopped=false;
+    const draw=()=>{
+      if(stopped) return;
+      if(video.readyState>=2) ctx.drawImage(video,0,0,width,height);
+      raf=requestAnimationFrame(draw);
+    };
+    await new Promise((resolve,reject)=>{
+      video.oncanplay=()=>resolve();
+      video.onerror=()=>reject(new Error("영상 재생을 시작할 수 없다."));
+      if(video.readyState>=3) resolve();
+    });
+    recorder.start(1000);
+    draw();
+    try{ await video.play(); }catch(e){ stopped=true; cancelAnimationFrame(raf); recorder.stop(); throw new Error("영상 재생을 시작할 수 없어 자동 변환하지 못했다."); }
+    await new Promise(resolve=>{
+      video.onended=resolve;
+      video.ontimeupdate=()=>{ if(video.duration-video.currentTime<0.08) resolve(); };
+    });
+    stopped=true; cancelAnimationFrame(raf);
+    if(recorder.state!=="inactive") recorder.stop();
+    const blob=await recorded;
+    if(!blob.size) throw new Error("변환된 영상이 비어 있다.");
+    return blob;
+  } finally {
+    try{ video.pause(); }catch(e){}
+    if(sourceStream) sourceStream.getTracks().forEach(t=>t.stop());
+    if(canvasStream) canvasStream.getTracks().forEach(t=>t.stop());
+    video.removeAttribute("src"); video.load();
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
+function observationForm(taxon, onDone){
+  const form=el(`<form class="observation-form"></form>`);
+  const title=el(`<label class="field"><span>제목</span><input type="text" maxlength="120" placeholder="관찰 기록 제목" required/></label>`);
+  const media=el(`<label class="field"><span>사진 또는 영상</span><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" required/></label>`);
+  const preview=el(`<div class="muted" style="font-size:.78rem">사진 또는 영상을 선택하면 미리보기가 표시된다.</div>`);
+  const help=el(`<div class="observation-file-help">사진: 긴 변 최대 1,000px, JPEG 품질 84%로 자동 압축 (필요하면 850px·72%). 영상: 최대 1,280px·24fps·60초로 자동 변환, 원본 파일은 최대 100MB. 변환 결과는 WebM 형식일 수 있다.</div>`);
+  const content=el(`<label class="field"><span>내용</span><textarea maxlength="10000" placeholder="관찰하거나 사육 중인 개체에 관한 내용을 기록해 주세요." required></textarea></label>`);
+  const observed=el(`<label class="field"><span>관찰 날짜 (선택)</span><input type="date"/></label>`);
+  const submit=el(`<button type="submit" class="btn btn-gold">관찰 기록 등록</button>`);
+  let selectedFile=null, previewUrl="";
+  media.querySelector("input").addEventListener("change",()=>{
+    selectedFile=media.querySelector("input").files?.[0]||null;
+    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    preview.replaceChildren();
+    if(!selectedFile){ preview.textContent="사진 또는 영상을 선택하면 미리보기가 표시된다."; return; }
+    const isVideo=selectedFile.type.startsWith("video/");
+    const allowed=isVideo || selectedFile.type.startsWith("image/");
+    if(!allowed){ selectedFile=null; media.querySelector("input").value=""; preview.textContent="지원하는 사진 또는 영상 파일을 선택해 주세요."; return; }
+    if(isVideo && selectedFile.size>100*1024*1024){ selectedFile=null; media.querySelector("input").value=""; preview.textContent="원본 영상은 100MB 이하 파일만 등록할 수 있다."; return; }
+    previewUrl=URL.createObjectURL(selectedFile);
+    if(isVideo){ const v=el(`<video class="observation-media-preview" controls playsinline preload="metadata"></video>`); v.src=previewUrl; preview.appendChild(v); }
+    else { const im=el(`<img class="observation-media-preview" alt="선택한 사진 미리보기"/>`); im.src=previewUrl; preview.appendChild(im); }
+  });
+  form.addEventListener("submit",async ev=>{
+    ev.preventDefault();
+    if(!isLogged()){ alert("관찰 기록을 등록하려면 로그인해야 한다."); return; }
+    if(!selectedFile){ alert("사진 또는 영상을 선택해 주세요."); return; }
+    const heading=title.querySelector("input").value.trim();
+    const body=content.querySelector("textarea").value.trim();
+    if(!heading||!body){ alert("제목과 내용을 모두 입력해 주세요."); return; }
+    submit.disabled=true; submit.textContent="미디어 변환 및 등록 중…";
+    try{
+      const isVideo=selectedFile.type.startsWith("video/");
+      let mediaUrl;
+      if(isVideo){
+        const converted=await compressObservationVideo(selectedFile,1280,24,60);
+        const path="observations/"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+".webm";
+        const {error:uploadError}=await sb.storage.from(STORAGE_BUCKET).upload(path,converted,{contentType:converted.type||"video/webm",upsert:false,cacheControl:"31536000"});
+        if(uploadError) throw uploadError;
+        const {data:urlData}=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+        if(!urlData?.publicUrl) throw new Error("영상 URL 생성 실패");
+        mediaUrl=urlData.publicUrl;
+      }else{
+        let data=await compressImageFile(selectedFile,1000,.84);
+        if(data.length>1100000) data=await compressImageFile(selectedFile,850,.72);
+        mediaUrl=await uploadDataUrlToStorage(data,"observations");
+      }
+      const payload={taxon_id:taxon.id,user_id:S.session.user.id,author_name:String(displayName()).slice(0,80),title:heading,photo_url:mediaUrl,media_type:isVideo?"video":"image",content:body,observed_at:observed.querySelector("input").value||null};
+      const {error}=await sb.from("taxon_observations").insert(payload);
+      if(error) throw error;
+      await loadAllObservations(true);
+      toast("관찰 기록을 등록했다.");
+      if(typeof onDone==="function") onDone();
+      render();
+    }catch(e){ console.error("observation submit",e); alert("관찰 기록을 등록하지 못했다. 영상은 60초 이하이며 자동 변환을 지원하는 브라우저가 필요하다.\\n"+(e?.message||e)); }
+    finally{ submit.disabled=false; submit.textContent="관찰 기록 등록"; }
+  });
+  form.append(title,media,preview,help,content,observed,submit);
+  return form;
+}
+
+function viewTaxonObservations(taxon){
+  const section=el(`<section class="observation-section"></section>`);
+  const head=el(`<div class="observation-head"><div><div class="side-title">개인 관찰 기록 혹은 사육 중인 개체</div><div class="muted" style="font-size:.78rem">이 종에 관한 직접 관찰과 사육 기록</div></div></div>`);
+  const formHost=el(`<div></div>`);
+  let formOpen=false;
+  const list=el(`<div class="observation-grid"></div>`);
+  const add=el(`<button type="button" class="observation-add-card"><span style="font-size:2rem;line-height:1">＋</span><strong>눌러서 사진·영상 추가하기</strong><small>새 관찰 기록 작성</small></button>`);
+  add.onclick=()=>{
+    if(!isLogged()){ alert("관찰 기록을 등록하려면 로그인해야 한다."); return; }
+    formOpen=!formOpen; formHost.replaceChildren();
+    if(formOpen) formHost.appendChild(observationForm(taxon));
+    add.innerHTML=formOpen?'<span style="font-size:1.5rem">×</span><strong>작성 취소</strong>':'<span style="font-size:2rem;line-height:1">＋</span><strong>눌러서 사진·영상 추가하기</strong><small>새 관찰 기록 작성</small>';
+  };
+  list.appendChild(add);
+  section.appendChild(head); section.appendChild(formHost); section.appendChild(list);
+  if(!OBS_ALL && !OBS_LOAD_ERROR){ list.appendChild(el(`<div class="observation-empty">관찰 기록을 불러오는 중…</div>`)); loadAllObservations().then(()=>scheduleRender(20)).catch(()=>scheduleRender(20)); }
+  else if(OBS_LOAD_ERROR){ list.appendChild(el(`<div class="observation-empty">관찰 기록을 불러오지 못했다. 데이터베이스 설정을 확인해 주세요.</div>`)); }
+  else {
+    const rows=OBS_ALL.filter(r=>r.taxon_id===taxon.id);
+    rows.forEach(r=>list.appendChild(observationCard(r,false)));
+  }
+  return section;
+}
+function viewObservations(){
+  const panel=el(`<div class="panel"></div>`);
+  panel.appendChild(el(`<div class="side-title">종별 개인 관찰 기록</div><h1 style="margin:.2rem 0 .5rem">관찰</h1><p class="muted" style="margin:.2rem 0 1rem">각 종 문서에 등록된 관찰 및 사육 기록을 모아 보여준다.</p>`));
+  const list=el(`<div class="observation-grid"></div>`); panel.appendChild(list);
+  if(!OBS_ALL && !OBS_LOAD_ERROR){ list.appendChild(el(`<div class="observation-empty">관찰 기록을 불러오는 중…</div>`)); loadAllObservations().then(()=>scheduleRender(20)).catch(()=>scheduleRender(20)); return panel; }
+  if(OBS_LOAD_ERROR){ list.appendChild(el(`<div class="observation-empty">관찰 기록 테이블을 읽을 수 없다. 아래 제공된 SQL을 먼저 적용해야 한다.</div>`)); return panel; }
+  const rows=OBS_ALL.filter(r=>observationTaxonVisible(S.taxa[r.taxon_id])).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!rows.length) list.appendChild(el(`<div class="observation-empty">아직 이 도감에 등록된 관찰 기록이 없다.</div>`));
+  else rows.forEach(r=>list.appendChild(observationCard(r,true)));
+  return panel;
+}
+
 function viewTaxon(taxon){
   if(!taxon) return el(`<div class="empty">없음</div>`);
   if(!taxon._bodyLoaded){ ensureTaxonBody(taxon.id).then(()=>scheduleRender(20)); }
@@ -5272,7 +5506,9 @@ function viewTaxon(taxon){
   }
   const w=el(`<div></div>`); const crumb=el(`<nav class="crumb"></nav>`);
   const home=el(`<button type="button">Home</button>`); home.onclick=()=>{S.view=null;S.segment="home";render();}; crumb.appendChild(home);
-  const trail=ancestorsOf(taxon.id);
+  let trail=ancestorsOf(taxon.id);
+  const astacideaIndex=trail.findIndex(t=>/^astacidea$/i.test(String(t.scientificName||"")) || /가재하목/.test(String(t.koreanName||"")));
+  if(astacideaIndex>=0) trail=trail.slice(astacideaIndex);
   trail.forEach(t=>{ crumb.appendChild(el(`<span>›</span>`)); const b=el(`<button type="button">${esc(displaySciName(t))}</button>`); b.onclick=()=>{S.view={kind:"taxon",id:t.id};render();}; crumb.appendChild(b); });
   if(typeof SITE_KIND==="undefined" || SITE_KIND!=="ornamental") w.appendChild(crumb);
   const panel=el(`<div class="panel"></div>`);
@@ -5472,6 +5708,7 @@ if(taxon.rank!=="breed"){
     }
   }catch(e){}
   try{ appendRelatedGuides(panel, taxon); }catch(e){}
+  if(taxon.rank==="species") { try{ panel.appendChild(viewTaxonObservations(taxon)); }catch(e){ console.warn("taxon observations",e); } }
   try{ appendRelatedLexicon(panel, taxon); }catch(e){}
   try{ appendDescendantCatalog(panel, taxon); }catch(e){}
   w.appendChild(panel); return w;
@@ -5705,14 +5942,6 @@ function viewChat(){
 
     const panel=el(`<div class="panel chat-panel"></div>`);
     const roomNow=activeChatRoom();
-    const roomBar=el(`<div class="tabs-mini gallery-cats" style="margin:0 0 .55rem;display:flex;flex-wrap:nowrap;gap:.35rem;overflow-x:auto"></div>`);
-    orderedChatRooms().forEach(r=>{
-      const on=r.id===roomNow;
-      const b=el(`<button type="button" class="btn ${on?"btn-gold on":"btn-line"}" style="min-height:32px;font-size:.75rem;flex:0 0 auto;white-space:nowrap">${esc(r.label)}</button>`);
-      b.onclick=()=>{ if(S.chatRoom===r.id) return; S.chatRoom=r.id; renderKeepScroll(); };
-      roomBar.appendChild(b);
-    });
-    panel.appendChild(roomBar);
     panel.appendChild(el(`<div class="side-title">Discussion</div><h2 class="gold-text" style="margin:0 0 .5rem;font-size:1.2rem">${esc(chatRoomLabel(roomNow))} 토론</h2><p class="muted" style="font-size:.8rem;margin:0 0 .6rem">초기화: ${S.publicChatResetDays||7}일 간격 · 오전 5시 기준</p>`));
     if(isAdmin()){
       const opt=el(`<div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;align-items:center"><span class="muted" style="font-size:.8rem">초기화 간격</span></div>`);
@@ -6447,10 +6676,10 @@ function viewModal(){
       if(f.size>8e6) return toast("이미지가 너무 큽니다 (8MB 이하)");
       try{
         toast("사진 최적화 중…");
-        let data=await compressImageFile(f, 256, 0.72);
+        let data=await compressImageFile(f, 100, 0.72);
         let guard=0;
         while(data.length>160000 && guard++<5){
-          data=await compressImageFile(f, Math.max(80, 180-guard*32), Math.max(0.4, 0.7-guard*0.06));
+          data=await compressImageFile(f, Math.max(60, 100-guard*10), Math.max(0.4, 0.7-guard*0.06));
         }
         data=await materializeImageUrl(data, "avatars");
         pendingAv=data;
@@ -6492,30 +6721,14 @@ function viewModal(){
         data=r2.data; error=r2.error;
       }
       if(error) return alert("저장 실패: "+error.message);
-      // 재조회로 확인
-      const {data:verify}=await sb.from("profiles").select("id,display_name,avatar_url,bio,role,email").eq("id",uid).maybeSingle();
-      const finalP=verify||data||{};
-      let savedAv=(finalP.avatar_url||"").trim();
-      // 두 번째 변경 실패 시: DB가 예전 값을 유지하면 로컬 백업으로 화면만이라도 새 사진
-      if(photoDirty && isData(av)){
-        const sameAsOld=S.profile&&S.profile.avatar_url&&S.profile.avatar_url.length>100&&av.length>100&&S.profile.avatar_url.slice(0,80)===av.slice(0,80);
-        if(!savedAv || (savedAv.length>80 && av.length>80 && savedAv.slice(32,96)!==av.slice(32,96) && !sameAsOld && savedAv===S.profile?.avatar_url)){
-          // DB가 이전 아바타를 그대로 반환 → 로컬 우선
-          try{ localStorage.setItem("bw_av_"+uid, av); }catch(e){}
-          finalP.avatar_url=av;
-          toast("DB 갱신 불확실 · 이 기기에 새 사진 적용");
-        } else {
-          try{ localStorage.setItem("bw_av_"+uid, savedAv||av); }catch(e){}
-          toast("프로필 저장됨");
-        }
-      } else {
-        try{ if(isData(savedAv||av)) localStorage.setItem("bw_av_"+uid, savedAv||av); else localStorage.removeItem("bw_av_"+uid); }catch(e){}
-        toast("프로필 저장됨");
-      }
-      // 화면에는 사용자가 고른 사진을 무조건 반영 (DB 지연·실패와 무관)
-      S.profile={...(S.profile||{}),...finalP, display_name:finalP.display_name||dn, avatar_url:av};
-      try{ localStorage.setItem("bw_av_"+uid, av); }catch(e){}
+      // DB에 저장된 최종 프로필을 다시 읽어 세 도감의 공통 원본으로 사용한다.
+      const {data:verify,error:verifyError}=await sb.from("profiles").select("id,display_name,avatar_url,bio,role,email").eq("id",uid).maybeSingle();
+      if(verifyError) return alert("프로필 확인 실패: "+verifyError.message);
+      if(!verify) return alert("프로필 저장 결과를 확인하지 못했습니다. 다시 시도하세요.");
+      S.profile=ensureAvatar({...S.profile,...verify});
+      try{ localStorage.removeItem("bw_av_"+uid); }catch(e){}
       try{ await sb.from("public_chat").update({display_name:(S.profile.display_name||dn).slice(0,12)}).eq("user_id",uid); }catch(e){}
+      toast("프로필이 세 도감 공통 계정에 저장되었습니다.");
       close();
       render();
     };
@@ -6602,8 +6815,8 @@ function viewModal(){
         if(!f) return;
         if(f.size>2e6) return toast("2MB 이하");
         try{
-          let data=await compressImageFile(f, 640, 0.82);
-          if(data.length>280000) data=await compressImageFile(f, 400, 0.7);
+          let data=await compressImageFile(f, 500, 0.82);
+          if(data.length>280000) data=await compressImageFile(f, 500, 0.7);
           data=await materializeImageUrl(data, "profiles");
           profileUrl=data; urlInp.value=""; sync(); toast("사진 준비됨 · 저장을 누르세요");
         }catch(err){ toast(err.message||String(err)); }
@@ -6935,8 +7148,8 @@ function viewModal(){
         if(!f.type||!f.type.startsWith("image/")) continue;
         if(f.size>2e6){ toast(f.name+" 너무 큼 (2MB↓)"); continue; }
         try{
-          let data=await compressImageFile(f, 900, 0.82);
-          if(data.length>500000) data=await compressImageFile(f, 640, 0.7);
+          let data=await compressImageFile(f, 500, 0.82);
+          if(data.length>500000) data=await compressImageFile(f, 500, 0.7);
           data=await materializeImageUrl(data, "body");
           bodyImgs.push({url:data, caption:f.name.replace(/\\.[^.]+$/,"")});
           const idx=bodyImgs.length-1;
